@@ -1,6 +1,4 @@
-import {
-  useLanguage,
-} from '../context/LanguageContext'
+import { useLanguage } from '../context/hooks'
 
 function Footer() {
 

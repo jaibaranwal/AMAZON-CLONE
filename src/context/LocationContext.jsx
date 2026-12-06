@@ -1,64 +1,24 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-} from 'react'
+import { useState } from 'react'
+import { LocationContext } from './hooks'
 
-const LocationContext =
-  createContext()
+export const LocationProvider = ({ children }) => {
+  const [location, setLocation] = useState(() => {
+    return localStorage.getItem('amazon-location') || 'Noida'
+  })
 
-export const LocationProvider = ({
-  children,
-}) => {
-
-  const [location, setLocation] =
-    useState('Noida')
-
-  useEffect(() => {
-
-    const savedLocation =
-      localStorage.getItem(
-        'amazon-location'
-      )
-
-    if (savedLocation) {
-
-      setLocation(savedLocation)
-
-    }
-
-  }, [])
-
-  const updateLocation = (
-    newLocation
-  ) => {
-
+  const updateLocation = (newLocation) => {
     setLocation(newLocation)
-
-    localStorage.setItem(
-      'amazon-location',
-      newLocation
-    )
-
+    localStorage.setItem('amazon-location', newLocation)
   }
 
   return (
-
     <LocationContext.Provider
       value={{
         location,
         updateLocation,
       }}
     >
-
       {children}
-
     </LocationContext.Provider>
-
   )
-
 }
-
-export const useLocation = () =>
-  useContext(LocationContext)

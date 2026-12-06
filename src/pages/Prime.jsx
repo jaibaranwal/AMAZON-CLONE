@@ -4,16 +4,13 @@ import Footer from '../components/Footer'
 function Prime() {
 
   return (
-    <div>
+    <div className='bg-[#eaeded] min-h-screen flex flex-col'>
 
-      <Navbar
-        search=''
-        setSearch={() => {}}
-      />
+      <Navbar />
 
-      <div className='p-10 text-center'>
+      <div className='flex-1 p-6 sm:p-10 text-center max-w-7xl w-full mx-auto'>
 
-        <h1 className='text-5xl font-bold mb-6'>
+        <h1 className='text-3xl sm:text-5xl font-bold mb-6'>
           Welcome To Amazon Prime
         </h1>
 

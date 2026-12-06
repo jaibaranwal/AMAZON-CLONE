@@ -1,34 +1,17 @@
-import {
-  createContext,
-  useContext,
-  useState,
-} from 'react'
+import { useState } from 'react'
+import { SearchContext } from './hooks'
 
-const SearchContext = createContext()
-
-export const SearchProvider = ({
-  children,
-}) => {
-
-  const [search, setSearch] =
-    useState('')
+export const SearchProvider = ({ children }) => {
+  const [search, setSearch] = useState('')
 
   return (
-
     <SearchContext.Provider
       value={{
         search,
         setSearch,
       }}
     >
-
       {children}
-
     </SearchContext.Provider>
-
   )
-
 }
-
-export const useSearch = () =>
-  useContext(SearchContext)

@@ -1,170 +1,74 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-} from 'react'
+import { useState, useEffect } from 'react'
+import { CartContext } from './hooks'
 
-const CartContext =
-  createContext()
+function readStoredList(key) {
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
 
-export const CartProvider = ({
-  children,
-}) => {
-
-  const [cart, setCart] =
-    useState([])
-
-  const [orders, setOrders] =
-    useState([])
+export const CartProvider = ({ children }) => {
+  const [cart, setCart] = useState(() => readStoredList('amazon-cart'))
+  const [orders, setOrders] = useState(() => readStoredList('amazon-orders'))
 
   useEffect(() => {
-
-    const savedCart =
-      localStorage.getItem(
-        'amazon-cart'
-      )
-
-    const savedOrders =
-      localStorage.getItem(
-        'amazon-orders'
-      )
-
-    if (savedCart) {
-
-      setCart(
-        JSON.parse(savedCart)
-      )
-
-    }
-
-    if (savedOrders) {
-
-      setOrders(
-        JSON.parse(savedOrders)
-      )
-
-    }
-
-  }, [])
-
-  useEffect(() => {
-
-    localStorage.setItem(
-      'amazon-cart',
-      JSON.stringify(cart)
-    )
-
+    localStorage.setItem('amazon-cart', JSON.stringify(cart))
   }, [cart])
 
   useEffect(() => {
-
-    localStorage.setItem(
-      'amazon-orders',
-      JSON.stringify(orders)
-    )
-
+    localStorage.setItem('amazon-orders', JSON.stringify(orders))
   }, [orders])
 
   const addToCart = (product) => {
-
-    const exist = cart.find(
-      (item) =>
-        item.id === product.id
-    )
-
-    if (exist) {
-
-      setCart(
-        cart.map((item) =>
+    setCart((prev) => {
+      const exist = prev.find((item) => item.id === product.id)
+      if (exist) {
+        return prev.map((item) =>
           item.id === product.id
-            ? {
-                ...item,
-                quantity:
-                  item.quantity + 1,
-              }
+            ? { ...item, quantity: item.quantity + 1 }
             : item
         )
-      )
-
-    } else {
-
-      setCart([
-        ...cart,
-        {
-          ...product,
-          quantity: 1,
-        },
-      ])
-
-    }
-
+      }
+      return [...prev, { ...product, quantity: 1 }]
+    })
   }
 
-  const removeFromCart = (
-    id
-  ) => {
+  const removeFromCart = (id) => {
+    setCart((prev) => prev.filter((item) => item.id !== id))
+  }
 
-    setCart(
-      cart.filter(
-        (item) =>
-          item.id !== id
+  const increaseQty = (id) => {
+    setCart((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, quantity: item.quantity + 1 } : item
       )
     )
-
   }
 
-  const increaseQty = (
-    id
-  ) => {
-
-    setCart(
-      cart.map((item) =>
+  const decreaseQty = (id) => {
+    setCart((prev) =>
+      prev.map((item) =>
         item.id === id
-          ? {
-              ...item,
-              quantity:
-                item.quantity + 1,
-            }
+          ? { ...item, quantity: item.quantity > 1 ? item.quantity - 1 : 1 }
           : item
       )
     )
-
-  }
-
-  const decreaseQty = (
-    id
-  ) => {
-
-    setCart(
-      cart.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              quantity:
-                item.quantity > 1
-                  ? item.quantity - 1
-                  : 1,
-            }
-          : item
-      )
-    )
-
   }
 
   const placeOrder = () => {
-
-    setOrders([
-      ...orders,
-      ...cart,
-    ])
-
-    setCart([])
-
+    setCart((prevCart) => {
+      if (prevCart.length === 0) return prevCart
+      setOrders((prevOrders) => [...prevOrders, ...prevCart])
+      return []
+    })
   }
 
   return (
-
     <CartContext.Provider
       value={{
         cart,
@@ -176,16 +80,9 @@ export const CartProvider = ({
         placeOrder,
       }}
     >
-
       {children}
-
     </CartContext.Provider>
-
   )
-
 }
-
-export const useCart = () =>
-  useContext(CartContext)
 
 export default CartProvider
